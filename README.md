@@ -12,9 +12,9 @@ A TurboWarp extension for building Markdown as immutable structured fragments an
 
 ## Runnable sample
 
-[**Open the demo in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-markdown%2Fsamples%2Fbuild-markdown-card.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-markdown/samples/build-markdown-card.sb3)
+[**Open the demo in TurboWarp Plus Editor**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-markdown%2Fsamples%2Fbuild-markdown-card.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-markdown/samples/build-markdown-card.sb3)
 
-Choose **Allow** and click the green flag.
+Click the green flag.
 A heading and a bold Ready paragraph as Markdown text.
 
 Editable sources and expected results: [`samples/README.md`](samples/README.md).
