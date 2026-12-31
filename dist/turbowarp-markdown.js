@@ -3,23 +3,14 @@
 // Description: Build Markdown documents with immutable reporter blocks.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Unsandboxed: optional
+// Version: 0.8.4
+// Package: @kubohiroya/turbowarp-markdown
+// Repository: https://github.com/kubohiroya/turbowarp-markdown
 
 (function (Scratch) {
   'use strict';
 
-//#region src/config.ts
-var extensionConfig = {
-	id: "kubohiroyamarkdown",
-	slug: "turbowarp-markdown",
-	name: "TurboWarp Markdown",
-	description: "Build Markdown documents with immutable reporter blocks.",
-	author: "Hiroya Kubo",
-	license: "MPL-2.0",
-	unsandboxed: false,
-	docsURI: "https://kubohiroya.github.io/turbowarp-markdown/",
-	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzJGNjM4NiIvPjxwYXRoIGQ9Ik0xMyAzMFYxOGw1IDcgNS03djEyTTI3LjUgMjB2MTBNMjcuNSAyMGgyLjVhNSA1IDAgMCAxIDAgMTBoLTIuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="
-};
-//#endregion
 //#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.11.5_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
 var numberToken = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
 var invalidNumber = Object.freeze({
@@ -252,6 +243,19 @@ function fixedInputRegistration(scratch) {
 		dispose: shutdown
 	};
 }
+//#endregion
+//#region src/config.ts
+var extensionConfig = {
+	id: "kubohiroyamarkdown",
+	slug: "turbowarp-markdown",
+	name: "TurboWarp Markdown",
+	description: "Build Markdown documents with immutable reporter blocks.",
+	author: "Hiroya Kubo",
+	license: "MPL-2.0",
+	unsandboxed: "optional",
+	docsURI: "https://kubohiroya.github.io/turbowarp-markdown/",
+	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iNiIgeT0iOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzJGNjM4NiIvPjxwYXRoIGQ9Ik0xMyAzMFYxOGw1IDcgNS03djEyTTI3LjUgMjB2MTBNMjcuNSAyMGgyLjVhNSA1IDAgMCAxIDAgMTBoLTIuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="
+};
 var block_definitions_default = {
 	extensionName: "TurboWarp Markdown",
 	blocks: [
@@ -874,7 +878,6 @@ function isFragment(value) {
 }
 //#endregion
 //#region src/index.ts
-if (extensionConfig.unsandboxed && !Scratch.extensions.unsandboxed) throw new Error(`${extensionConfig.name} must run unsandboxed.`);
 Scratch.extensions.register(new MarkdownExtension());
 //#endregion
 
