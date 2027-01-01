@@ -4,7 +4,7 @@
 // By: Hiroya Kubo
 // License: MPL-2.0
 // Unsandboxed: optional
-// Version: 0.8.4
+// Version: 0.8.5
 // Package: @kubohiroya/turbowarp-markdown
 // Repository: https://github.com/kubohiroya/turbowarp-markdown
 
