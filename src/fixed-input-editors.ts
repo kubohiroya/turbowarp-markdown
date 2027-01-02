@@ -1,76 +1,20 @@
-import {parseFixedNumberInput} from '@kubohiroya/turbowarp-extension-data-editor/schema';
-import {createFixedInputRegistration} from '@kubohiroya/turbowarp-extension-data-editor';
-import type {FixedInputBinding, FixedInputEditorOptions, JsonValue, LiteralValue} from '@kubohiroya/turbowarp-extension-data-editor';
+import {createFixedInputRegistration, fixedNumberBinding} from '@kubohiroya/turbowarp-extension-data-editor';
+import type {FixedInputBinding, FixedInputEditorOptions} from '@kubohiroya/turbowarp-extension-data-editor';
 import {fixedInputBundle} from './fixed-input-schema.js';
-const extensionId = "kubohiroyamarkdown";
-const repository = "turbowarp-markdown";
-interface Field {opcode: string; argument: string; control: 'number' | 'enum'; choices: readonly string[];
-  normalization: string; shape: string; maxBytes: boolean}
-const fields: readonly Field[] = [
-  {
-    "opcode": "heading",
-    "argument": "LEVEL",
-    "control": "number",
-    "choices": [],
-    "normalization": "identity",
-    "shape": "math_number.NUM",
-    "maxBytes": false
-  }
-];
-function literalString(value: JsonValue | LiteralValue): string {
-  if (typeof value !== 'string') throw new TypeError('Expected a string literal.');
-  return value;
-}
-/** Legacy nonempty finite aliases are projections; opening never creates a write. */
-export function existingFixedNumber(value: JsonValue | LiteralValue): number {
-  if ((typeof value !== 'string' && typeof value !== 'number') ||
-      (typeof value === 'string' && value.trim() === '')) throw new TypeError('Unavailable numeric projection.');
-  const number = Number(value);
-  if (!Number.isFinite(number)) throw new TypeError('Unavailable numeric projection.');
-  return number;
-}
-function normalizeChoice(field: Field, raw: string): string {
-  if (field.normalization === 'lowercase') return raw.toLowerCase();
-  if (field.normalization === 'method') return raw.trim().toUpperCase();
-  if (field.normalization === 'trim') return raw.trim();
-  if (field.normalization === 'parse-format') {
-    const lower = raw.trim().toLowerCase();
-    return lower === 'json' ? 'JSON' : lower === 'yaml' ? 'YAML' : lower === 'auto' ? 'auto' : raw;
-  }
-  return raw;
-}
-function binding(field: Field): FixedInputBinding {
-  return {argument: field.argument, schemaBundle: fixedInputBundle(field.opcode, field.argument),
-    control: {kind: field.control, ...(field.control === 'enum' ? {choices: field.choices.map(value => ({value}))} : {})},
-    read(value) {return field.control === 'number' ? existingFixedNumber(value) : normalizeChoice(field, literalString(value));},
-    encode(value) {
-      if (field.control === 'number') {
-        const parsed = parseFixedNumberInput(value);
-        if (parsed.kind !== 'valid') throw new TypeError('Invalid new numeric input.');
-        return parsed.token;
-      }
-      const raw = literalString(value), normalized = normalizeChoice(field, raw);
-      if (!field.choices.includes(normalized)) throw new TypeError('Unsupported fixed choice.');
-      return field.shape === 'menu-shadow' || field.shape === 'direct-field-dropdown' ? normalized : raw;
-    },
-    validateCandidate(value) {
-      try {
-        if (field.control === 'number') {
-          const number = existingFixedNumber(value);
-          if (field.maxBytes && (!Number.isSafeInteger(Math.trunc(number)) || Math.trunc(number) < 1)) return [{message: 'Invalid named body size.'}];
-          return [];
-        }
-        return field.choices.includes(normalizeChoice(field, literalString(value))) ? [] : [{message: 'Unsupported fixed choice.'}];
-      } catch {return [{message: 'Invalid fixed input.'}];}
-    }
-  };
-}
-export const fixedInputEditors: readonly FixedInputEditorOptions[] = [...new Set(fields.map(f => f.opcode))].map(opcode => ({
+
+const extensionId = 'kubohiroyamarkdown';
+const repository = 'turbowarp-markdown';
+const number = (opcode: string, argument: string): FixedInputBinding =>
+  fixedNumberBinding({argument, schemaBundle: fixedInputBundle(opcode, argument)});
+const editor = (opcode: string, bindings: readonly FixedInputBinding[]): FixedInputEditorOptions => ({
   apiVersion: 1, extensionId, editorId: `${opcode}-fixed-inputs`, opcodes: [`${extensionId}_${opcode}`],
-  contractId: `${repository}/${opcode}`, contractRevision: 'fixed-inputs-v1',
-  bindings: fields.filter(field => field.opcode === opcode).map(binding),
+  contractId: `${repository}/${opcode}`, contractRevision: 'fixed-inputs-v1', bindings,
   validationContext: () => ({consumerId: repository, nowMs: 0, settings: null})
-}));
+});
+
+export const fixedInputEditors: readonly FixedInputEditorOptions[] = [
+  editor('heading', [number('heading', 'LEVEL')])
+];
 
 export const fixedInputRegistration = (scratch: unknown) =>
   createFixedInputRegistration(scratch, () => fixedInputEditors, {waitForProject: true});

@@ -48,7 +48,7 @@ pnpm install --frozen-lockfile
 The package is version-pinned when used from npm:
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-markdown@0.8.5
+pnpm add --save-exact @kubohiroya/turbowarp-markdown@0.8.6
 ```
 
 ## Quick Start
